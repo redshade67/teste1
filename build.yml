@@ -1,0 +1,31 @@
+name: Compilar Almeida Optimizer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Baixar o projeto
+        uses: actions/checkout@v4
+
+      - name: Instalar .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Publicar aplicativo Windows x64
+        run: dotnet publish src/AlmeidaOptimizer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+
+      - name: Empacotar resultado
+        run: Compress-Archive -Path publish/* -DestinationPath Almeida-Optimizer-Windows-x64.zip
+
+      - name: Disponibilizar para baixar
+        uses: actions/upload-artifact@v4
+        with:
+          name: Almeida-Optimizer-Windows-x64
+          path: Almeida-Optimizer-Windows-x64.zip
+          if-no-files-found: error
